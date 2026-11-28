@@ -2,19 +2,35 @@
 
 [English](README.md)
 
-POCA2SL 将合成致死（SL）预测、干预对齐的图解释和文献辅助的生物学解读连接起来。本仓库提供代码和配置；数据、模型权重和完整案例包单独分发，目前尚无公开下载链接。
+POCA2SL 将合成致死（SL）预测、干预对齐的图解释和文献辅助的生物学解读连接起来。本仓库提供代码、配置和示例；数据与模型权重可从 Zenodo 下载。
 
 ## 直接查看案例
 
 [三个基因对案例](examples/README.md)展示了模型分数、模态贡献、选中的图关系、删边响应，以及 Agent 生成的中文报告和关系图。直接打开即可阅读，无需安装、下载资产或配置 API。
 
+## 下载数据和模型
+
+引用资产包时请使用 [Zenodo 记录（DOI：10.5281/zenodo.24618967）](https://doi.org/10.5281/zenodo.24618967)。
+
+- [`POCA2SL_assets_v1.zip`（1.4 GB）](https://zenodo.org/records/24618967/files/POCA2SL_assets_v1.zip?download=1)
+- [SHA-256 校验文件](https://zenodo.org/records/24618967/files/POCA2SL_assets_v1.zip.sha256?download=1)
+
+资产包包含图预训练输入、已训练的图编码器、泛癌基因特征和数据划分、15 个泛癌预测头及基因图邻域。下载后无需重新训练即可运行泛癌预测和解释。资产包不包含可直接加载的癌种专用预测头，也不包含完整的 Agent 回放归档。
+
+将两个文件下载到 Git 仓库以外的同一个目录。在该目录下校验并解压，再设置 `ASSETS`。它应指向直接包含 `SHA256SUMS` 和 `pan_features/` 的那一层。
+
+```bash
+sha256sum -c POCA2SL_assets_v1.zip.sha256 &&
+  unzip POCA2SL_assets_v1.zip &&
+  export ASSETS="$PWD/POCA2SL_assets_v1"
+```
+
 ## 安装与资产校验
 
-在仓库根目录运行以下命令。将 `ASSETS` 指向解压后的资产目录，也就是直接包含 `SHA256SUMS` 和 `pan_features/` 的那一层。
+在同一终端切换到仓库根目录，运行以下命令：
 
 ```bash
 python -m pip install '.[workflow]'
-ASSETS=/path/to/POCA2SL_assets
 poca2sl-assets --assets "$ASSETS" --checksums
 ```
 

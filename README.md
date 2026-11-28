@@ -4,8 +4,8 @@
 
 POCA2SL connects synthetic lethality prediction, intervention-aligned graph
 explanation, and literature-assisted interpretation. This repository contains
-code and configuration. Data, model weights, and complete case bundles are
-distributed separately; public download links are not yet available.
+code, configuration, and examples. Data and model weights are available
+separately on Zenodo.
 
 ## View example results
 
@@ -13,11 +13,35 @@ The [three gene-pair examples](examples/README.md) show saved model explanations
 graph diagrams, and Agent reports. You can read them without installing the
 package, downloading the assets, or configuring an API key.
 
+## Download data and models
+
+Use the [Zenodo record (DOI: 10.5281/zenodo.24618967)](https://doi.org/10.5281/zenodo.24618967)
+to cite the asset bundle.
+
+- [`POCA2SL_assets_v1.zip` (1.4 GB)](https://zenodo.org/records/24618967/files/POCA2SL_assets_v1.zip?download=1)
+- [SHA-256 checksum file](https://zenodo.org/records/24618967/files/POCA2SL_assets_v1.zip.sha256?download=1)
+
+The bundle includes prepared graph pretraining inputs, a pretrained graph
+encoder, pan-cancer gene features and data splits, 15 trained pan-cancer
+prediction heads, and gene subgraphs. You can run pan-cancer prediction and
+explanation without retraining. It does not include loadable cancer-specific
+prediction heads or complete Agent replay archives.
+
+Download both files to the same directory, outside the Git checkout. From
+that directory, verify and extract the archive, then set `ASSETS`:
+
+```bash
+sha256sum -c POCA2SL_assets_v1.zip.sha256 &&
+  unzip POCA2SL_assets_v1.zip &&
+  export ASSETS="$PWD/POCA2SL_assets_v1"
+```
+
 ## Install
+
+From the repository root, in the same shell:
 
 ```bash
 python -m pip install '.[workflow]'
-ASSETS=/path/to/POCA2SL_assets
 poca2sl-assets --assets "$ASSETS" --checksums
 ```
 
