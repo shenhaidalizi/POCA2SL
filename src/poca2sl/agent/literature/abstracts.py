@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 
-from .common import AgentError, BudgetError, now, read_json, sha, text_sha, write_json
+from ..common import AgentError, BudgetError, now, read_json, sha, text_sha, write_json
 
 BASE = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 DOCUMENTATION = "https://dev.europepmc.org/RestfulWebService"
@@ -51,7 +51,7 @@ class Literature:
             try:
                 self.last_request = time.monotonic()
                 response = self.session.get(BASE, params=params, timeout=min(self.config["http_timeout_seconds"], self.budget.remaining_seconds()),
-                                            headers={"User-Agent": "CSKGSL-Explanation-Agent-MVP/1.0 (single-case research)"})
+                                            headers={"User-Agent": "POCA2SL-Explanation-Agent/1.0 (single-case research)"})
                 record.update(http_status=response.status_code, final_url=response.url)
                 raw = self.folder / "cache" / (request_id + ".body")
                 raw.write_bytes(response.content)

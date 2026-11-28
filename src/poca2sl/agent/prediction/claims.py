@@ -1,10 +1,10 @@
 """Typed direction checks and prediction-focused rendering; historical validator retained."""
 import copy
 import re
-from .claims_v2 import fill as legacy_fill, validate_document as validate_v2, render as render_v2
-from .contracts import validate_schema
-from .contracts_v3 import FINISH
-from .prediction_context import direction_text
+from ..evidence_to_claim.claims import fill as fill_claim_values, validate_document as validate_claims_document, render as render_claims
+from ..contracts import validate_schema
+from .contracts import FINISH
+from .context import direction_text
 
 D_TOKEN=re.compile(r'\{\{d:([A-Za-z0-9_.:-]+)\}\}')
 
@@ -14,7 +14,7 @@ def fill_numbers(text,summary):
     for qid in summary['prediction'].values():
         value=summary['quantities'][qid]['value']
         text=text.replace('{{q:'+qid+'}}','未提供' if value is None else format(value,'.17g'))
-    return legacy_fill(text,summary)
+    return fill_claim_values(text,summary)
 
 
 def fill_directions(text,context):
@@ -123,7 +123,7 @@ def validate_document(document,summary,bundle,cards,root,context,require_coverag
     if errors and any('unknown_direction_fact' in x or 'unbound_direction_placeholder' in x for x in errors):
         check={'passed':False,'errors':[],'accepted_claim_ids':[],'rejected_claims':{}}
     else:
-        check=validate_v2(validation_projection(document,context),summary,bundle,cards,root)
+        check=validate_claims_document(validation_projection(document,context),summary,bundle,cards,root)
     if require_coverage:
         first=' '.join(p['text'] for p in document['report'] if p['section']=='summary')
         whole=' '.join(p['text'] for p in document['report'])
@@ -148,7 +148,7 @@ def validate_document(document,summary,bundle,cards,root,context,require_coverag
         expected='mixed' if len(normalized)>1 else next(iter(normalized),'not_checked')
         if c['explanation_quality_status']!=expected:guidance.append({'claim_id':c['claim_id'],'expected_explanation_quality_status':expected,
             'bound_original_states':{e:byid[e]['quality_status'] for e in c['quality_evidence_ids'] if e in byid},'reason':'reference pool quality is distinct from numerical check status'})
-    from .prediction_context import context_view
+    from .context import context_view
     check['repair_guidance']={'quality':guidance,'report_requirements':context_view(context,summary)['report_requirements']}
 
     for cid in byclaim:
@@ -164,7 +164,7 @@ def validate_document(document,summary,bundle,cards,root,context,require_coverag
 
 def render(summary,document,cards,queries,status,context):
     doc=project(document,context)
-    appendix=render_v2(summary,doc,cards,queries,status)
+    appendix=render_claims(summary,doc,cards,queries,status)
     def val(q):return '未提供' if summary['quantities'][q]['value'] is None else format(summary['quantities'][q]['value'],'.12g')
     c=summary['case'];core=context['core']
     lines=[f"# {c['gene_a']}–{c['gene_b']}：模型为什么给出这个分数",'',

@@ -6,10 +6,10 @@ import math
 import shutil
 from pathlib import Path
 
-from .agent import seal
+from .record_workflow import seal
 from .common import AgentError, dumps, read_json, sha, within, write_json
-from .interpretation_context import VERSION, term_id
-from .reader_theory import PROFILE
+from .interpretation.context import VERSION, term_id
+from .interpretation.reader_theory import PROFILE
 from .validation import validate_evidence
 
 

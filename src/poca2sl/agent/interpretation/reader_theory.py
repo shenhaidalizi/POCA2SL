@@ -1,10 +1,10 @@
 """Explain saved findings and their theoretical connection to the prediction."""
 import copy,re
-from .common import AgentError
-from .contracts import obj, STR, STRS, validate_schema
-from .contracts_v2 import array, enum
-from .contracts_v4 import EDGE, MODEL, LITERATURE, TOOLS as OLD_TOOLS
-from .claims_v4 import fill, render as old_render, diagram
+from ..common import AgentError
+from ..contracts import obj, STR, STRS, validate_schema
+from ..evidence_to_claim.contracts import array, enum
+from .contracts import EDGE, MODEL, LITERATURE, TOOLS as INTERPRETATION_TOOLS
+from .claims import fill, render as render_interpretation, diagram
 
 PROFILE='findings_to_theory_v2'
 SECTIONS={'discovery':'解释模块发现了什么','meaning':'这些功能和过程是什么意思','theory':'这些线索可以组成怎样的理论','sl_reading':'怎样理解 SL 或非 SL 判断'}
@@ -15,7 +15,7 @@ UNIT=obj({'unit_id':STR,'title':STR,'observation':STR,'plain_meaning':STR,'inter
  'model_links':array(MODEL),'literature_refs':array(LITERATURE)},
  ['unit_id','title','observation','plain_meaning','interpretation','observed_edges','node_ids','path_ids','knowledge_refs','hypotheses','model_links','literature_refs'])
 FINISH=obj({'units':array(UNIT,10),'report':array(obj({'section':enum(*SECTIONS),'text':STR,'unit_ids':STRS},['section','text','unit_ids']),12),'stop_reason':STR},['units','report','stop_reason'])
-TOOLS={k:copy.deepcopy(v) for k,v in OLD_TOOLS.items() if k!='validate_interpretation'}
+TOOLS={k:copy.deepcopy(v) for k,v in INTERPRETATION_TOOLS.items() if k!='validate_interpretation'}
 TOOLS['check_record_references']=FINISH
 RELATION_DEFINITIONS={'enables':'基因产物的分子功能','involved_in':'参与生物过程','located_in':'所在细胞组分或位置',
  'is_active_in':'发挥功能的细胞位置','Reactome':'基因产物所属通路','GeP':'基因到蛋白的映射','Regulate':'按记录方向的调控关系',
@@ -115,7 +115,7 @@ def render(doc,structure,summary,terms,cards):
         u['limits']=[]
         for h in u['hypotheses']:
             h.setdefault('assumptions',[]);h.setdefault('alternative','');h['verification']=''
-    _,appendix=old_render(internal,structure,summary,terms,cards)
+    _,appendix=render_interpretation(internal,structure,summary,terms,cards)
     for empty_label in ['待核查：\n','额外假设：\n','替代解释：\n']:appendix=appendix.replace(empty_label,'')
     return '\n'.join(lines),appendix
 
@@ -202,7 +202,7 @@ def validate_refinement(doc,structure,summary,cards,fetch_events,terms):
                 if relation['kind']=='saved_model_effect':
                     if not refs or any(r not in available or r not in structure['model_facts'] for r in refs):errors.append(uid+':prediction_model_reference_not_bound')
                 elif refs:errors.append(uid+':scenario_is_not_saved_model_effect')
-    from .claims_v4 import TOKEN
+    from .claims import TOKEN
     for p in doc['report']:
         if '{{d:' in p['text']:errors.append('sentence_granularity_splice')
         for m in TOKEN.finditer(p['text']):

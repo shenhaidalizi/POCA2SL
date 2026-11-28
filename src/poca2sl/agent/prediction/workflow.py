@@ -4,20 +4,20 @@ import json
 import shutil
 import sys
 from pathlib import Path
-from .adapter import Adapter
-from .agent import code_fingerprints, seal
-from .claims_v2 import assessment_records, decision_events, normalize_references, reconcile, semantic_review_materials
-from .claims_v3 import render, validate_document
-from .common import AgentError, Budget, Trace, dumps, now, read_json, sha, within, write_json
-from .contracts import validate_schema
-from .contracts_v3 import FINISH, SYSTEM, TOOLS
-from .evidence_v2 import packet
-from .literature_v3 import RawLiterature
-from .llm import LLM
-from .prediction_context import VERSION, build_context, context_view, source_contracts, summarize
-from .release_v3 import Attempts, verify_release
-from .validation import validate_evidence
-from .workflow_v2 import Host as OldHost, append_events, markdown_check, replay as old_replay
+from ..adapter import Adapter
+from ..record_workflow import seal
+from ..evidence_to_claim.claims import assessment_records, decision_events, normalize_references, reconcile, semantic_review_materials
+from .claims import render, validate_document
+from ..common import code_fingerprints, AgentError, Budget, Trace, dumps, now, read_json, sha, within, write_json
+from ..contracts import validate_schema
+from .contracts import FINISH, SYSTEM, TOOLS
+from ..evidence_to_claim.summary import packet
+from ..literature.raw_cache import RawLiterature
+from ..llm import LLM
+from .context import VERSION, build_context, context_view, source_contracts, summarize
+from .release import Attempts, verify_release
+from ..validation import validate_evidence
+from ..evidence_to_claim.workflow import Host as EvidenceHost, append_events, markdown_check, replay as replay_claims
 
 
 def sanitize_model_input(value):
@@ -28,7 +28,7 @@ def sanitize_model_input(value):
     return value
 
 
-class Host(OldHost):
+class Host(EvidenceHost):
     def __init__(self,*args,context,strict_semantics=False,**kwargs):
         super().__init__(*args,**kwargs);self.context=context;self.strict_semantics=strict_semantics
     def dispatch(self,name,args):
@@ -159,7 +159,7 @@ def execute(config,out,case_id,command,evidence_only=False):
             'semantic_review_status':'actual_LLM_self_review; independent_domain_review_pending','biological_mechanism_verified':False}
         write_json(out/'validation.json',validation)
         manifest={'schema_version':VERSION,'run_id':out.name,'case_id':case_id,'config':config,'command':command,'python':sys.executable,'release':release,
-            'code_sha256':code_fingerprints(Path(config['project_root'])),'direct_asset_fingerprints':list(adapter.dependencies.values()),
+            'code_sha256':code_fingerprints(),'direct_asset_fingerprints':list(adapter.dependencies.values()),
             'counts':budget.counts,'budget':budget.config,'llm':llm.manifest() if llm else {'calls':0,'status':'not_run'},
             'scientific_calls':{'forward':0,'backward':0,'training':0},'forbidden_modules_loaded':[m for m in ['torch','torch_geometric','mymodel'] if m in sys.modules],
             'started_at':status['started_at'],'finished_at':status['finished_at'],
@@ -181,7 +181,7 @@ def execute(config,out,case_id,command,evidence_only=False):
 
 def replay(source,out,command):
     source,out=Path(source).resolve(),Path(out).resolve();manifest=read_json(source/'run_manifest.json')
-    if manifest.get('schema_version')!=VERSION:return old_replay(source,out,command)
+    if manifest.get('schema_version')!=VERSION:return replay_claims(source,out,command)
     if out==source or out.is_relative_to(source):raise AgentError('replay_output_must_be_independent')
     hashes=read_json(source/'artifact_hashes.json')
     for name,digest in hashes.items():
@@ -209,5 +209,5 @@ def replay(source,out,command):
     write_json(out/'replay_validation.json',result);write_json(out/'original_execution_status.json',old_status);write_json(out/'original_run_manifest.json',manifest)
     write_json(out/'execution_status.json',{'mode':'offline_replay','replay_passed':result['replay_passed'],'original_live_passed':old_status['end_to_end_real_case_passed']})
     write_json(out/'run_manifest.json',{'schema_version':VERSION,'mode':'offline_replay','run_id':out.name,'source_run':str(source),'command':command,
-        'new_http_requests':0,'new_llm_calls':0,'new_tokens':0,'code_sha256':code_fingerprints(Path(__file__).resolve().parents[2])})
+        'new_http_requests':0,'new_llm_calls':0,'new_tokens':0,'code_sha256':code_fingerprints()})
     seal(out);return result

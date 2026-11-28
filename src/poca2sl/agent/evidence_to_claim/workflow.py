@@ -8,17 +8,17 @@ import shutil
 import sys
 from pathlib import Path
 
-from .adapter import Adapter
-from .agent import code_fingerprints, seal, replay as legacy_replay
-from .claims_v2 import assessment_records, decision_events, normalize_references, reconcile, render, semantic_review_materials, validate_document
-from .literature_v2 import table_column_view
-from .common import AgentError, Budget, Trace, dumps, now, read_json, sha, text_sha, within, write_json
-from .contracts import validate_schema
-from .contracts_v2 import FINISH, SYSTEM, TOOLS
-from .evidence_v2 import VERSION, make_summary, packet
-from .literature_v2 import LiteratureV2
-from .llm import LLM
-from .validation import validate_evidence
+from ..adapter import Adapter
+from ..record_workflow import seal, replay as replay_records
+from .claims import assessment_records, decision_events, normalize_references, reconcile, render, semantic_review_materials, validate_document
+from ..literature.full_text import table_column_view
+from ..common import code_fingerprints, AgentError, Budget, Trace, dumps, now, read_json, sha, text_sha, within, write_json
+from ..contracts import validate_schema
+from .contracts import FINISH, SYSTEM, TOOLS
+from .summary import VERSION, make_summary, packet
+from ..literature.full_text import FullTextLiterature
+from ..llm import LLM
+from ..validation import validate_evidence
 
 
 def append_events(path,events):
@@ -186,7 +186,7 @@ def execute(config,out,case_id,command,evidence_only=False):
         if not summary["summary_checks"]["passed"]:raise AgentError("derived_summary_validation_failed")
         status["evidence_status"]="partial" if bundle["gaps"] or ev["scientific_quality_failures"] else "available"
         if not evidence_only:
-            lit=LiteratureV2(out,config["literature"],budget,trace,provenance)
+            lit=FullTextLiterature(out,config["literature"],budget,trace,provenance)
             if config.get("reuse_literature_from"):
                 parent=within(config["project_root"],config["reuse_literature_from"])
                 if not any(parent.is_relative_to(Path(config["project_root"])/x) for x in ["artifacts/cskgsl_agent_evidence_to_claim_v1","artifacts/cskgsl_explanation_agent_mvp_v1"]):
@@ -243,7 +243,7 @@ def execute(config,out,case_id,command,evidence_only=False):
             "biological_mechanism_verified":False}
         write_json(out/"validation.json",validation)
         manifest={"schema_version":VERSION,"run_id":out.name,"case_id":case_id,"config":config,"command":command,"python":sys.executable,
-            "code_sha256":code_fingerprints(Path(config["project_root"])),"direct_asset_fingerprints":list(adapter.dependencies.values()),
+            "code_sha256":code_fingerprints(),"direct_asset_fingerprints":list(adapter.dependencies.values()),
             "counts":budget.counts,"budget":budget.config,"llm":llm.manifest() if llm else {"status":"not_run","calls":0},
             "scientific_calls":{"forward":0,"backward":0,"training":0},"forbidden_modules_loaded":[m for m in ["torch","torch_geometric","mymodel"] if m in sys.modules],
             "started_at":status["started_at"],"finished_at":status["finished_at"],"cache_hits":sum(bool(e["cache_hit"]) for e in lit.fetch_events) if lit else 0}
@@ -263,7 +263,7 @@ def replay(source,out,command):
     source,out=Path(source).resolve(),Path(out).resolve()
     manifest=read_json(source/"run_manifest.json")
     if manifest.get("schema_version")!=VERSION:
-        return legacy_replay(source,out,command)
+        return replay_records(source,out,command)
     if out==source or out.is_relative_to(source):raise AgentError("replay_output_must_be_independent")
     hashes=read_json(source/"artifact_hashes.json")
     for name,digest in hashes.items():
@@ -301,6 +301,6 @@ def replay(source,out,command):
     write_json(out/"replay_validation.json",result);write_json(out/"original_execution_status.json",old_status);write_json(out/"original_run_manifest.json",manifest)
     write_json(out/"execution_status.json",{"schema_version":VERSION,"mode":"offline_replay","end_to_end_real_case_passed":False,"replay_passed":result["replay_passed"],"original_live_passed":old_status["end_to_end_real_case_passed"]})
     write_json(out/"run_manifest.json",{"schema_version":VERSION,"mode":"offline_replay","run_id":out.name,"source_run":str(source),"command":command,
-        "new_http_requests":0,"new_llm_calls":0,"new_tokens":0,"code_sha256":code_fingerprints(Path(__file__).resolve().parents[2])})
+        "new_http_requests":0,"new_llm_calls":0,"new_tokens":0,"code_sha256":code_fingerprints()})
     seal(out)
     return result

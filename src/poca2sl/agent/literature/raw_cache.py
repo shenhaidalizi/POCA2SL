@@ -2,8 +2,8 @@
 import copy
 import shutil
 from pathlib import Path
-from .common import AgentError, now, read_json, sha, within, write_json
-from .literature_v2 import LiteratureV2, validate_publications
+from ..common import AgentError, now, read_json, sha, within, write_json
+from .full_text import FullTextLiterature, validate_publications
 
 CARD_FIELDS={'publication_id','identifiers','title','year','source_url','retrieved_at','text_path','text_sha256','content_cache_path',
  'content_sha256','content_request_id','full_text_fetched','access_level','fulltext_cache_path','fulltext_sha256','fulltext_text_path','fulltext_text_sha256','content_version'}
@@ -11,7 +11,7 @@ PASSAGE_FIELDS={'passage_id','publication_id','text','section','paragraph','char
  'source_url','retrieved_at','content_kind','locator','parent_passage_id','raw_cache_path','raw_sha256','excerpt_note'}
 PATH_FIELDS={'text_path','content_cache_path','fulltext_cache_path','fulltext_text_path','raw_cache_path'}
 
-class RawLiterature(LiteratureV2):
+class RawLiterature(FullTextLiterature):
     def import_raw_cache(self,source):
         source=Path(source).resolve();inventory=read_json(source/'artifact_hashes.json')
         original_file=source/'literature/publications.json'

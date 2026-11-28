@@ -129,6 +129,8 @@ poca2sl-agent pack-explanation --input explanation.json --assets "$ASSETS" --out
 poca2sl-agent replay --case /path/to/archived-run --output paper-report
 ```
 
+Agent 实现在 [`src/poca2sl/agent`](src/poca2sl/agent)。`evidence_to_claim` 根据证据记录核验报告中的主张，`prediction` 解释归因结果与模型分数的关系，`interpretation` 根据图结构生成解读报告。三个工作流共用 `literature` 中的 Europe PMC 文献检索代码。
+
 ## 复核归档结果
 
 ```bash

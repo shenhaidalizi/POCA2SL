@@ -3,8 +3,8 @@ from __future__ import annotations
 import copy
 import math
 from pathlib import Path
-from .common import sha, write_json
-from .evidence_v2 import make_summary
+from ..common import sha, write_json
+from ..evidence_to_claim.summary import make_summary
 
 VERSION = 'CSKGSL_AGENT_PREDICTION_EXPLANATION_v1'
 FOCUS_RULE = {'low_score_max':0.01,'high_score_min':0.99,'purpose':'report wording near sigmoid endpoints; never a classifier or uncertainty estimator'}
@@ -23,7 +23,7 @@ def relation(direction,focus,mapped=True):
 
 def source_contracts(adapter,bundle):
     """Read scientific source as text, authenticate saved hashes; never import it."""
-    from .adapter import B
+    from ..adapter import B
     B=getattr(adapter,"B",B)
     root=adapter.root
     protocol=adapter.json(B/'phase2b_protocol.json')
@@ -143,7 +143,7 @@ def direction_text(fact):
 def context_view(context,summary):
     core=copy.deepcopy(context['core']);primary=[s for s in core['shapley_reconstructions'] if s['baseline']=='TRAIN_MEAN_EMBEDDING']
     selected={q for s in primary for q in [*s['contributions'].values(),*s['quantities'].values()]}
-    from .evidence_v2 import packet
+    from ..evidence_to_claim.summary import packet
     compact=packet(summary,'overview')
     for item in compact['interventions']:
         selected.update(item['quantities'].values())

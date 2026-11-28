@@ -1,7 +1,7 @@
 """Read-only graph organization for discovery, meaning and conditional interpretation."""
 import copy
 from collections import defaultdict
-from .common import sha,read_json,write_json,AgentError
+from ..common import sha,read_json,write_json,AgentError
 
 VERSION='CSKGSL_AGENT_HUMAN_READABLE_INTERPRETATION_v1'
 RELATIONS={

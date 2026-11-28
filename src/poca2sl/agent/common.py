@@ -59,6 +59,17 @@ def sha(path):
     return h.hexdigest()
 
 
+AGENT_PACKAGE = Path(__file__).resolve().parent
+
+
+def agent_source_files():
+    return sorted([*AGENT_PACKAGE.rglob("*.py"), *(AGENT_PACKAGE / "schemas").glob("*.json")])
+
+
+def code_fingerprints():
+    return {str(path.relative_to(AGENT_PACKAGE)): sha(path) for path in agent_source_files()}
+
+
 def text_sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

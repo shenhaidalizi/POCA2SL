@@ -7,12 +7,12 @@ import os
 import shutil
 from pathlib import Path
 
-from .agent import seal
+from .record_workflow import seal
 from .common import AgentError, dumps, read_json, safe_id, sha, within, write_json
-from .interpretation_context import VERSION
+from .interpretation.context import VERSION
 from .portable_evidence import pack
-from .release_v4 import CLINICAL_ROOT, CLINICAL_TASK
-from .workflow_v4 import execute, replay
+from .interpretation.release import CLINICAL_ROOT, CLINICAL_TASK
+from .interpretation.workflow import execute, replay
 
 
 class SealedCase:
@@ -22,7 +22,7 @@ class SealedCase:
         self.hashes = read_json(self.root / "artifact_hashes.json")
         self.manifest = self.read("run_manifest.json")
         if self.manifest["schema_version"] != VERSION:
-            raise AgentError("expected_a_workflow_v4_case")
+            raise AgentError("expected_a_graph_interpretation_case")
 
     def path(self, name):
         path = within(self.root, name)
@@ -84,12 +84,6 @@ class SealedCase:
         write_json(out / "knowledge/terms.json", terms)
         write_json(out / "knowledge/acquisition_receipt.json", receipt)
         return terms, receipt
-
-    @staticmethod
-    def code_fingerprints():
-        root = Path(__file__).parent
-        return {str(p.relative_to(root)): sha(p) for p in sorted(root.rglob("*"))
-                if p.suffix in (".py", ".json")}
 
     def config(self, output, reasoning_effort):
         original = self.manifest["config"]

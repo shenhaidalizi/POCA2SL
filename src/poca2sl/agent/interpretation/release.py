@@ -1,10 +1,11 @@
-"""New user-authorized goal: isolated ledger, one complete execution per fixed case."""
+"""Freeze interpretation inputs and track execution attempts for each selected case."""
 import shutil
 from pathlib import Path
-from .common import AgentError,read_json,write_json,now,sha,within
-from .release_v3 import Attempts as PreviousAttempts, verify_release
-from .interpretation_context import VERSION
-from .contracts_v4 import SYSTEM,FINISH,TOOLS
+from ..release_sources import snapshot_sources, verify_sources
+from ..common import AgentError,read_json,write_json,now,sha,within
+from ..prediction.release import Attempts as PredictionAttempts
+from .context import VERSION
+from .contracts import SYSTEM,FINISH,TOOLS
 from .reader_theory import configured_profile
 TASK_ROOT='artifacts/cskgsl_agent_human_readable_interpretation_v1'
 REFINEMENT_TASK='CSKGSL_AGENT_HYPOTHESIS_REFINEMENT_v1'
@@ -32,18 +33,18 @@ def check_limits(config):
 
 def freeze(config,selection_path,release):
     check_limits(config);profile=configured_profile(config);root=Path(config['project_root']);out=within(root,release);out.mkdir(parents=True,exist_ok=False)
-    sources=[*sorted((root/'src/cskgsl_explain_agent').glob('*.py')),*sorted((root/'src/cskgsl_explain_agent/schemas').glob('*.json')),
-        root/'configs/cskgsl_explain_agent.example.yaml',root/'src/cskgsl_explain_agent/README.md',
-        *sorted((root/'tests').glob('test_*explain*.py')),root/'tests/test_prediction_explanation_v1.py',root/'tests/test_evidence_to_claim_v1.py',root/'tests/test_human_readable_interpretation_v1.py',root/'tests/test_reader_explanation_profile.py',
-        *sorted((root/TASK_ROOT/'knowledge').glob('*.json'))]
-    records=[]
+    sources = [p for p in (root / "README.md", root / "pyproject.toml",
+                          root / "configs/cskgsl_explain_agent.example.yaml",
+                          root / "src/cskgsl_explain_agent/README.md") if p.is_file()]
+    for pattern in ("test_*explain*.py", "test_prediction_explanation*.py", "test_evidence_to_claim*.py",
+                    "test_human_readable_interpretation*.py", "test_reader_explanation_profile.py"):
+        sources.extend((root / "tests").glob(pattern))
+    sources.extend((root / TASK_ROOT / "knowledge").glob("*.json"))
     sources += [within(root,p) for p in config.get('additional_frozen_inputs',[])]
     for revision in config.get('revision_sources',{}).values():
         folder=within(root,revision['path'])
         sources += [folder/name for name in ['report.md','interpretation_document.json','interpretation_structure.json','run_manifest.json','artifact_hashes.json']]
-    for p in sorted(set(sources)):
-        name=str(p.relative_to(root));dest=out/'source'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest)
-        records.append({'path':name,'sha256':sha(p),'snapshot':str(dest.relative_to(out))})
+    records = snapshot_sources(root, out, sources)
     selection=read_json(selection_path);shutil.copyfile(selection_path,out/'case_selection.json')
     write_json(out/'config.json',config);write_json(out/'schemas.json',{'tools':profile.TOOLS if profile else TOOLS,'finish':profile.FINISH if profile else FINISH});(out/'system_prompt.txt').write_text(profile.SYSTEM if profile else SYSTEM)
     write_json(out/'budgets.json',{'task_limits':task_limits(config.get('task_id')),'run_budgets':config['budgets']})
@@ -52,17 +53,14 @@ def freeze(config,selection_path,release):
 
 def verify(config,case_id):
     check_limits(config)
-    # Same immutable-source verifier; only the old budget gate is inapplicable to this new goal.
-    from . import release_v3
     root=Path(config['project_root']);p=within(root,config['release_directory']);m=read_json(p/'release_manifest.json')
     if case_id not in m['selected_case_ids'] or config!=read_json(p/'config.json'):raise AgentError('case_or_config_not_frozen')
     for n,h in m['frozen_files'].items():
         if sha(p/n)!=h:raise AgentError('frozen_file_changed:'+n)
-    for r in m['source_files']:
-        if sha(root/r['path'])!=r['sha256'] or sha(p/r['snapshot'])!=r['sha256']:raise AgentError('frozen_source_changed:'+r['path'])
+    verify_sources(root, p, m['source_files'])
     return {'path':str(p),'manifest_sha256':sha(p/'release_manifest.json'),'frozen_at':m['frozen_at']}
 
-class Attempts(PreviousAttempts):
+class Attempts(PredictionAttempts):
     def __init__(self,root,task_id=None,*,independent=False):
         if task_id not in [None,REFINEMENT_TASK,CLINICAL_TASK]:raise AgentError('unknown_interpretation_task')
         self.task_id=task_id

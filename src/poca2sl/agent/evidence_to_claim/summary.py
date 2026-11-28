@@ -5,7 +5,7 @@ import json
 import math
 from collections import Counter, defaultdict
 
-from .common import AgentError, dumps
+from ..common import AgentError, dumps
 
 VERSION = "CSKGSL_AGENT_EVIDENCE_TO_CLAIM_v1"
 BRANCH_FIELDS = ["KG", "TCGA_stats", "TCGA_PoE", "DepMap", "PPI", "Pathway"]

@@ -1,8 +1,8 @@
 """Grounded units and paragraph rendering without injected sentence fragments."""
 import copy,re,html
-from .common import AgentError
-from .contracts import validate_schema
-from .contracts_v4 import FINISH
+from ..common import AgentError
+from ..contracts import validate_schema
+from .contracts import FINISH
 TOKEN=re.compile(r'\{\{(entity|direction|number):([^}]+)\}\}')
 
 

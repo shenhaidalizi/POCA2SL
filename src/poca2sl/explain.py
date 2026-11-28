@@ -406,7 +406,7 @@ def main():
     evidence.update(CV=args.cv, fold=args.fold)
     write_json(args.output, evidence)
     if args.agent_case is not None:
-        from cskgsl_explain_agent.portable_evidence import pack
+        from poca2sl.agent.portable_evidence import pack
         pack(args.output, args.agent_case, args.assets)
     print(args.output)
 

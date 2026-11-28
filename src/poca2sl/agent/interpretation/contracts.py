@@ -1,6 +1,6 @@
 """Lightweight discovery–meaning–association units, reusing native tool transport."""
-from .contracts import obj,STR,STRS
-from .contracts_v2 import array,enum,TOOLS as PRIOR_TOOLS
+from ..contracts import obj,STR,STRS
+from ..evidence_to_claim.contracts import array,enum,TOOLS as CLAIM_TOOLS
 import copy
 EDGE=obj({'edge_id':STR,'source_id':STR,'relation':STR,'target_id':STR},['edge_id','source_id','relation','target_id'])
 HYPOTHESIS=obj({'hypothesis_id':STR,'proposal':STR,'assumptions':STRS,'basis':STR,'alternative':STR,'verification':STR,
@@ -16,7 +16,7 @@ PARAGRAPH=obj({'section':enum('discovery','meaning','association','limits'),'tex
 FINISH=obj({'units':array(UNIT,10),'report':array(PARAGRAPH,12),
  'self_review':obj({'actual_structure_checked':{'type':'boolean'},'hypotheses_separated':{'type':'boolean'},'reader_understanding_checked':{'type':'boolean'},'notes':STRS},
  ['actual_structure_checked','hypotheses_separated','reader_understanding_checked','notes']),'stop_reason':STR},['units','report','self_review','stop_reason'])
-TOOLS={k:copy.deepcopy(PRIOR_TOOLS[k]) for k in ['search_literature','fetch_publication']}
+TOOLS={k:copy.deepcopy(CLAIM_TOOLS[k]) for k in ['search_literature','fetch_publication']}
 TOOLS.update({'get_structure':obj({'edge_ids':STRS,'path_ids':STRS},[]),
  'get_term':obj({'term_id':STR},['term_id']),
  'get_model_evidence':obj({'reference_id':STR},['reference_id']),

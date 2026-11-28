@@ -1,21 +1,21 @@
 """Structure-first human interpretation on the existing frozen adapter and LLM transport."""
 import copy,json,shutil,sys
 from pathlib import Path
-from .adapter import Adapter
-from .agent import seal,code_fingerprints
-from .common import AgentError,Budget,Trace,read_json,write_json,sha,dumps,now,within
-from .contracts import validate_schema
-from .contracts_v4 import FINISH,TOOLS,SYSTEM
-from .claims_v4 import validate_document,render,diagram
-from .interpretation_context import VERSION,build_structure,validate_structure,reader_input
-from .prediction_context import summarize,build_context,source_contracts
-from .release_v4 import Attempts,verify,check_limits
-from .validation import validate_evidence
-from .literature_v3 import RawLiterature
-from .literature_v2 import validate_publications
-from .llm import LLM
-from .workflow_v3 import replay as previous_replay
-from .workflow_v2 import markdown_check
+from ..adapter import Adapter
+from ..record_workflow import seal
+from ..common import code_fingerprints, AgentError,Budget,Trace,read_json,write_json,sha,dumps,now,within
+from ..contracts import validate_schema
+from .contracts import FINISH,TOOLS,SYSTEM
+from .claims import validate_document,render,diagram
+from .context import VERSION,build_structure,validate_structure,reader_input
+from ..prediction.context import summarize,build_context,source_contracts
+from .release import Attempts,verify,check_limits
+from ..validation import validate_evidence
+from ..literature.raw_cache import RawLiterature
+from ..literature.full_text import validate_publications
+from ..llm import LLM
+from ..prediction.workflow import replay as replay_prediction
+from ..evidence_to_claim.workflow import markdown_check
 from .reader_theory import configured_profile
 
 
@@ -173,7 +173,7 @@ def execute(config,out,case_id,command,evidence_only=False,*,prepared=None):
                 'biological_mechanism_verified':False})}
         write_json(out/'validation.json',validation)
         manifest={'schema_version':VERSION,'run_id':out.name,'case_id':case_id,'config':config,'release':release,'command':command,
-            'code_sha256':code_fingerprints(Path(config['project_root'])) if prepared is None else prepared.code_fingerprints(),'direct_asset_fingerprints':list((adapter.dependencies if adapter is not None else dependencies).values()),'counts':budget.counts,'budget':budget.config,
+            'code_sha256':code_fingerprints(),'direct_asset_fingerprints':list((adapter.dependencies if adapter is not None else dependencies).values()),'counts':budget.counts,'budget':budget.config,
             'llm':llm.manifest() if llm else {'calls':0,'status':'not_run'},'new_runtime_literature_HTTP':len(lit.requests) if lit else 0,
             'knowledge_budget_charged':len(receipt.get('pre_generation_request_ids',[])),'knowledge_receipt':receipt,
             'scientific_calls':{'forward':0,'backward':0,'training':0},'forbidden_modules_loaded':[m for m in ['torch','torch_geometric','mymodel'] if m in sys.modules],
@@ -198,7 +198,7 @@ def execute(config,out,case_id,command,evidence_only=False,*,prepared=None):
 
 def replay(source,out,command):
     source,out=Path(source).resolve(),Path(out).resolve();manifest=read_json(source/'run_manifest.json')
-    if manifest.get('schema_version')!=VERSION:return previous_replay(source,out,command)
+    if manifest.get('schema_version')!=VERSION:return replay_prediction(source,out,command)
     profile=configured_profile(manifest['config'])
     if out==source or out.is_relative_to(source):raise AgentError('independent_replay_output_required')
     hashes=read_json(source/'artifact_hashes.json')

@@ -160,6 +160,12 @@ the asset bundle, and record missing evidence rather than inventing it.
 For paper archives, `poca2sl-agent replay --case /path/to/archived-run --output paper-report`
 replays the complete saved run without API access.
 
+The Agent implementation is in [`src/poca2sl/agent`](src/poca2sl/agent). The
+`evidence_to_claim` package checks report claims against recorded evidence,
+`prediction` relates attributions to model scores, and `interpretation` builds
+the graph-based report. These workflows share the Europe PMC retrieval code in
+`literature`.
+
 ## Recompute archived results
 
 ```bash

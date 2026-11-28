@@ -9,8 +9,8 @@ from pathlib import Path
 
 import requests
 
-from .common import AgentError, now, read_json, sha, text_sha, within, write_json
-from .literature import Literature
+from ..common import AgentError, now, read_json, sha, text_sha, within, write_json
+from .abstracts import Literature
 
 FULLTEXT = "https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML"
 
@@ -85,7 +85,7 @@ def materialize_units(pid, stem, units, path, out, source_url, retrieved_at, raw
     return passages
 
 
-class LiteratureV2(Literature):
+class FullTextLiterature(Literature):
     def __init__(self, *args, **kwargs):
         self.fetch_events = []
         super().__init__(*args, **kwargs)
@@ -248,7 +248,7 @@ class LiteratureV2(Literature):
 
 def validate_publications(cards, root):
     """Authenticate metadata/abstract and regenerate full-text units from actual cached XML."""
-    from .validation import validate_literature
+    from ..validation import validate_literature
     import copy
     errors, passages = [], {}
     text_cache = {}

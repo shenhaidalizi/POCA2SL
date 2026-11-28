@@ -4,10 +4,10 @@ from __future__ import annotations
 import copy
 import re
 
-from .common import AgentError, dumps, now, text_sha
-from .contracts import validate_schema
-from .contracts_v2 import FINISH, SECTIONS
-from .literature_v2 import table_column_view, validate_publications
+from ..common import AgentError, dumps, now, text_sha
+from ..contracts import validate_schema
+from .contracts import FINISH, SECTIONS
+from ..literature.full_text import table_column_view, validate_publications
 
 TOKEN = re.compile(r"\{\{(?:q|cmp):([A-Za-z0-9_.:-]+)\}\}")
 

@@ -10,14 +10,14 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from .adapter import Adapter
-from .agent import execute as legacy_execute
-from .workflow_v2 import execute
-from .workflow_v3 import execute as prediction_execute
-from .workflow_v4 import execute as interpretation_execute, replay
-from .interpretation_context import VERSION as INTERPRETATION_VERSION
-from .release_v4 import freeze as interpretation_freeze
-from .release_v3 import freeze
-from .prediction_context import VERSION as PREDICTION_VERSION
+from .record_workflow import execute as execute_records
+from .evidence_to_claim.workflow import execute
+from .prediction.workflow import execute as prediction_execute
+from .interpretation.workflow import execute as interpretation_execute, replay
+from .interpretation.context import VERSION as INTERPRETATION_VERSION
+from .interpretation.release import freeze as interpretation_freeze
+from .prediction.release import freeze
+from .prediction.context import VERSION as PREDICTION_VERSION
 from .common import AgentError, dumps, safe_id, within, write_json
 
 
@@ -51,8 +51,8 @@ def load_config(path):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="CSKGSL_EXPLANATION_AGENT_MVP_v1: frozen records only, CPU, single LLM")
-    parser.add_argument("--config", default="configs/cskgsl_explain_agent.example.yaml")
+    parser = argparse.ArgumentParser(description="POCA2SL explanation workflows for archived experimental records")
+    parser.add_argument("--config", default="configs/cskgsl_explain_agent.example.yaml", help="Path to the archive workflow configuration")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("freeze")
     p.add_argument("--case-selection", required=True)
@@ -93,7 +93,7 @@ def main(argv=None):
             raise AgentError("output_must_be_in_independent_agent_artifact_tree")
         out = base / run_id
         out.mkdir(parents=True, exist_ok=False)
-        command = " ".join([sys.executable, "-m", "cskgsl_explain_agent", *(argv if argv is not None else sys.argv[1:])])
+        command = " ".join([sys.executable, "-m", "poca2sl.agent.archive_cli", *(argv if argv is not None else sys.argv[1:])])
         if args.command == "replay":
             try:
                 result = replay(args.source_run, out, command)
@@ -104,7 +104,7 @@ def main(argv=None):
                 raise
             ok = result["replay_passed"]
         else:
-            runner = interpretation_execute if config.get("workflow_version") == INTERPRETATION_VERSION else prediction_execute if config.get("workflow_version") == PREDICTION_VERSION else execute if config.get("workflow_version") == "CSKGSL_AGENT_EVIDENCE_TO_CLAIM_v1" else legacy_execute
+            runner = interpretation_execute if config.get("workflow_version") == INTERPRETATION_VERSION else prediction_execute if config.get("workflow_version") == PREDICTION_VERSION else execute if config.get("workflow_version") == "CSKGSL_AGENT_EVIDENCE_TO_CLAIM_v1" else execute_records
             result = runner(config, out, safe_id(args.case_id), command, evidence_only=args.command == "build-evidence")
             ok = result["evidence_status"] in ["partial", "available"] if args.command == "build-evidence" else result["end_to_end_real_case_passed"]
         print(dumps({"output": str(out), "status": result}))

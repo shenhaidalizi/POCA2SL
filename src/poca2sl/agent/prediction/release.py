@@ -3,9 +3,10 @@ import fcntl
 import os
 import shutil
 from pathlib import Path
-from .common import AgentError, now, read_json, sha, write_json, within
-from .contracts_v3 import FINISH, SYSTEM, TOOLS
-from .prediction_context import VERSION
+from ..release_sources import snapshot_sources, verify_sources
+from ..common import AgentError, now, read_json, sha, write_json, within
+from .contracts import FINISH, SYSTEM, TOOLS
+from .context import VERSION
 
 TASK_ROOT='artifacts/cskgsl_agent_prediction_explanation_v1'
 LIMITS={'attempts_per_case':2,'llm_calls_per_attempt':8,'revisions_per_attempt':2,'tokens_per_attempt':350000,
@@ -21,16 +22,14 @@ def check_limits(config):
 def freeze(config,selection_path,release):
     check_limits(config);root=Path(config['project_root']);out=within(root,release)
     out.mkdir(parents=True,exist_ok=False)
-    sources=sorted((root/'src/cskgsl_explain_agent').glob('*.py'))+sorted((root/'src/cskgsl_explain_agent/schemas').glob('*.json'))
-    sources+=[root/'configs/cskgsl_explain_agent.example.yaml',root/'src/cskgsl_explain_agent/README.md']
-    sources+=[root/'tests/test_prediction_explanation_v1.py']
+    sources = [p for p in (root / "README.md", root / "pyproject.toml",
+                          root / "configs/cskgsl_explain_agent.example.yaml",
+                          root / "src/cskgsl_explain_agent/README.md") if p.is_file()]
+    sources += list((root / "tests").glob("test_prediction_explanation*.py"))
     helper=root/TASK_ROOT/'development/cpu_revalidate.py'
     if helper.exists():sources.append(helper)
     sources+=sorted((root/'tests').glob('test_*explain*.py'))+sorted((root/'tests').glob('test_*claim*.py'))
-    records=[]
-    for p in sorted(set(sources)):
-        name=str(p.relative_to(root));dest=out/'source'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest)
-        records.append({'path':name,'sha256':sha(p),'snapshot':str(dest.relative_to(out))})
+    records = snapshot_sources(root, out, sources)
     selection=read_json(selection_path);shutil.copyfile(selection_path,out/'case_selection.json')
     write_json(out/'config.json',config);write_json(out/'schemas.json',{'tools':TOOLS,'finish':FINISH})
     (out/'system_prompt.txt').write_text(SYSTEM)
@@ -48,8 +47,7 @@ def verify_release(config,case_id):
     if config!=read_json(release/'config.json'):raise AgentError('runtime_config_not_frozen')
     for name,digest in m['frozen_files'].items():
         if sha(release/name)!=digest:raise AgentError('release_frozen_file_changed:'+name)
-    for rec in m['source_files']:
-        if sha(root/rec['path'])!=rec['sha256'] or sha(release/rec['snapshot'])!=rec['sha256']:raise AgentError('release_source_changed:'+rec['path'])
+    verify_sources(root, release, m['source_files'])
     return {'path':str(release),'manifest_sha256':sha(release/'release_manifest.json'),'frozen_at':m['frozen_at']}
 
 
