@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poca2sl"
+version = "0.0.0"
+description = "Core prediction and explanation components for POCA2SL"
+requires-python = ">=3.10"
+dependencies = ["numpy", "torch"]
+
+[project.optional-dependencies]
+reproduction = ["pandas", "pyarrow", "scikit-learn"]
+explanation = ["pandas", "pyarrow", "scikit-learn", "torch-geometric"]
+training = ["pandas", "pyarrow", "scikit-learn", "torch-geometric", "PyYAML"]
+agent = ["pandas", "pyarrow", "requests", "PyYAML", "markdown-it-py", "mistune"]
+workflow = ["pandas", "pyarrow", "scikit-learn", "torch-geometric", "PyYAML", "requests", "markdown-it-py", "mistune"]
+
+[project.scripts]
+poca2sl-reproduce = "poca2sl.reproduce:main"
+poca2sl-explain = "poca2sl.explain:main"
+poca2sl-agent = "cskgsl_explain_agent.public:main"
+poca2sl-pretrain = "poca2sl.pretraining.cli:main"
+poca2sl-embed = "poca2sl.embed:main"
+poca2sl-train-pan = "poca2sl.train_pan:main"
+poca2sl-predict-pan = "poca2sl.predict_pan:main"
+poca2sl-assets = "poca2sl.assets:main"
+
+[tool.setuptools.package-data]
+cskgsl_explain_agent = ["schemas/*.json"]
+"poca2sl.pretraining" = ["defaults.yaml"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false

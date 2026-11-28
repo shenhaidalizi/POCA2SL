@@ -1,0 +1,248 @@
+{
+  "type": "object",
+  "properties": {
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unit_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "observation": {
+            "type": "string"
+          },
+          "plain_meaning": {
+            "type": "string"
+          },
+          "interpretation": {
+            "type": "string"
+          },
+          "observed_edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "edge_id": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "target_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "edge_id",
+                "source_id",
+                "relation",
+                "target_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "node_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "path_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "knowledge_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hypothesis_id": {
+                  "type": "string"
+                },
+                "proposal": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "assumptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "alternative": {
+                  "type": "string"
+                },
+                "speculative_links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "from_label": {
+                        "type": "string"
+                      },
+                      "to_label": {
+                        "type": "string"
+                      },
+                      "possible_relation": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from_label",
+                      "to_label",
+                      "possible_relation"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "hypothesis_id",
+                "proposal",
+                "basis"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "model_links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reference_id": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "edge_message",
+                    "set",
+                    "modality",
+                    "derived_path"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down",
+                    "zero",
+                    "unknown"
+                  ]
+                },
+                "interpretation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reference_id",
+                "scope",
+                "direction",
+                "interpretation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "literature_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passage_id": {
+                  "type": "string"
+                },
+                "exact_quote": {
+                  "type": "string"
+                },
+                "supported_clause": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "passage_id",
+                "exact_quote",
+                "supported_clause"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "unit_id",
+          "title",
+          "observation",
+          "plain_meaning",
+          "interpretation",
+          "observed_edges",
+          "node_ids",
+          "path_ids",
+          "knowledge_refs",
+          "hypotheses",
+          "model_links",
+          "literature_refs"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 10
+    },
+    "report": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "discovery",
+              "meaning",
+              "theory",
+              "sl_reading"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "unit_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "section",
+          "text",
+          "unit_ids"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 12
+    },
+    "stop_reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "units",
+    "report",
+    "stop_reason"
+  ],
+  "additionalProperties": false
+}

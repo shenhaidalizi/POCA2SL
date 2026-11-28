@@ -1,0 +1,165 @@
+{
+  "type": "object",
+  "properties": {
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string"
+          },
+          "claim_type": {
+            "type": "string",
+            "enum": [
+              "model_observation",
+              "literature_fact",
+              "mechanism_hypothesis"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "literature_passage_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "numeric_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "evidence_id": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "evidence_id",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "case_id": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "species": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "conditions": {
+                "type": "string"
+              },
+              "game_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "target_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "case_id",
+              "model",
+              "species",
+              "conditions",
+              "game_ids",
+              "target_ids"
+            ],
+            "additionalProperties": false
+          },
+          "support_status": {
+            "type": "string",
+            "enum": [
+              "supported_with_limits",
+              "insufficient",
+              "conflicting",
+              "hypothesis"
+            ]
+          },
+          "brief_evidence_rationale": {
+            "type": "string"
+          },
+          "gaps_or_conflicts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "prediction",
+              "model_evidence",
+              "interventions",
+              "literature",
+              "hypothesis",
+              "limitations"
+            ]
+          },
+          "intervention_set_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "none",
+              "within_game_sum"
+            ]
+          }
+        },
+        "required": [
+          "claim_id",
+          "claim_type",
+          "text",
+          "evidence_ids",
+          "literature_passage_ids",
+          "numeric_refs",
+          "scope",
+          "support_status",
+          "brief_evidence_rationale",
+          "gaps_or_conflicts",
+          "section",
+          "intervention_set_id",
+          "aggregation"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "claims"
+  ],
+  "additionalProperties": false
+}

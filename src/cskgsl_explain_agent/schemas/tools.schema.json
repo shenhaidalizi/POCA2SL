@@ -1,0 +1,562 @@
+{
+  "schema_version": "CSKGSL_EXPLANATION_AGENT_MVP_v1",
+  "input_schemas": {
+    "load_case": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "get_evidence": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Zero-based offset; nonnegative"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Page size 1..30, default 10; pages are not representative samples"
+        }
+      },
+      "required": [
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "get_source_provenance": {
+      "type": "object",
+      "properties": {
+        "binding_group_id": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Zero-based offset; nonnegative"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Page size 1..30, default 10; pages are not representative samples"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "search_literature": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "original_kg_source",
+            "supplementary_literature"
+          ],
+          "type": "string"
+        },
+        "source_record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "purpose": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "origin",
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "fetch_publication": {
+      "type": "object",
+      "properties": {
+        "publication_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "publication_id"
+      ],
+      "additionalProperties": false
+    },
+    "validate_claims": {
+      "type": "object",
+      "properties": {
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "claim_type": {
+                "type": "string",
+                "enum": [
+                  "model_observation",
+                  "literature_fact",
+                  "mechanism_hypothesis"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "literature_passage_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "numeric_refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "evidence_id": {
+                      "type": "string"
+                    },
+                    "field": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "evidence_id",
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "case_id": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "species": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "conditions": {
+                    "type": "string"
+                  },
+                  "game_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "target_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "case_id",
+                  "model",
+                  "species",
+                  "conditions",
+                  "game_ids",
+                  "target_ids"
+                ],
+                "additionalProperties": false
+              },
+              "support_status": {
+                "type": "string",
+                "enum": [
+                  "supported_with_limits",
+                  "insufficient",
+                  "conflicting",
+                  "hypothesis"
+                ]
+              },
+              "brief_evidence_rationale": {
+                "type": "string"
+              },
+              "gaps_or_conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "section": {
+                "type": "string",
+                "enum": [
+                  "prediction",
+                  "model_evidence",
+                  "interventions",
+                  "literature",
+                  "hypothesis",
+                  "limitations"
+                ]
+              },
+              "intervention_set_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "aggregation": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "within_game_sum"
+                ]
+              }
+            },
+            "required": [
+              "claim_id",
+              "claim_type",
+              "text",
+              "evidence_ids",
+              "literature_passage_ids",
+              "numeric_refs",
+              "scope",
+              "support_status",
+              "brief_evidence_rationale",
+              "gaps_or_conflicts",
+              "section",
+              "intervention_set_id",
+              "aggregation"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "claims"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "success_output_schemas": {
+    "load_case": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "case",
+        "identity",
+        "evidence_index",
+        "gaps"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "case": {
+          "type": "object"
+        },
+        "identity": {
+          "type": "object"
+        },
+        "evidence_index": {
+          "type": "array"
+        },
+        "gaps": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": true
+    },
+    "get_evidence": {
+      "type": "object",
+      "required": [
+        "evidence_id",
+        "case_id",
+        "game_id",
+        "target_id",
+        "unit",
+        "baseline",
+        "endpoint",
+        "partner_context",
+        "source_refs",
+        "quality_status",
+        "data_kind",
+        "values"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "case_id": {
+          "type": "string"
+        },
+        "game_id": {
+          "type": "string"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "source_refs": {
+          "type": "array"
+        },
+        "values": {
+          "type": "object"
+        },
+        "data_kind": {
+          "type": "string",
+          "enum": [
+            "actual_saved_forward",
+            "attribution_estimate",
+            "derived_arithmetic",
+            "unavailable"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "get_source_provenance": {
+      "type": "object",
+      "required": [
+        "chain",
+        "breaks",
+        "binding_groups",
+        "messages",
+        "canonical_edges",
+        "global_relation_counts",
+        "pagination"
+      ],
+      "properties": {
+        "chain": {
+          "type": "string"
+        },
+        "breaks": {
+          "type": "array"
+        },
+        "binding_groups": {
+          "type": "array"
+        },
+        "messages": {
+          "type": "array"
+        },
+        "canonical_edges": {
+          "type": "object"
+        },
+        "global_relation_counts": {
+          "type": "object"
+        },
+        "pagination": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "search_literature": {
+      "type": "object",
+      "required": [
+        "query_id",
+        "query",
+        "origin",
+        "status",
+        "hit_count",
+        "results",
+        "request_id"
+      ],
+      "properties": {
+        "query_id": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "original_kg_source",
+            "supplementary_literature"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed"
+          ]
+        },
+        "hit_count": {
+          "type": "integer"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "publication_id",
+              "title",
+              "has_abstract"
+            ],
+            "properties": {
+              "publication_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "has_abstract": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "fetch_publication": {
+      "type": "object",
+      "required": [
+        "publication_id",
+        "identifiers",
+        "title",
+        "year",
+        "source_url",
+        "retrieved_at",
+        "access_level",
+        "text_sha256",
+        "text_path",
+        "origins",
+        "content_request_id",
+        "content_cache_path",
+        "content_sha256",
+        "passages"
+      ],
+      "properties": {
+        "publication_id": {
+          "type": "string"
+        },
+        "identifiers": {
+          "type": "object"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "access_level": {
+          "type": "string",
+          "enum": [
+            "abstract",
+            "metadata_only"
+          ]
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "passage_id",
+              "publication_id",
+              "text",
+              "section",
+              "paragraph",
+              "char_start",
+              "char_end",
+              "text_sha256",
+              "conditions",
+              "semantic_review_status"
+            ],
+            "properties": {
+              "passage_id": {
+                "type": "string"
+              },
+              "publication_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "char_start": {
+                "type": "integer"
+              },
+              "char_end": {
+                "type": "integer"
+              },
+              "conditions": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "validate_claims": {
+      "type": "object",
+      "required": [
+        "passed",
+        "errors",
+        "accepted_claim_ids",
+        "semantic_review_status"
+      ],
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "array"
+        },
+        "accepted_claim_ids": {
+          "type": "array"
+        },
+        "semantic_review_status": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "error_output_schema": {
+    "type": "object",
+    "required": [
+      "error",
+      "status",
+      "tool_name"
+    ],
+    "properties": {
+      "error": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "failed"
+        ]
+      },
+      "tool_name": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  }
+}

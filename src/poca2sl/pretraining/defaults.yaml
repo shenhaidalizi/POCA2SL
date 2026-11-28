@@ -1,0 +1,33 @@
+# Paths are relative to the asset bundle (or the config for standalone use).
+seed: 20260623
+paths:
+  canonical_graph: graph/kg_hetero.pt
+  pair_context_dir: pretraining/pair_context
+  edge_data_dir: pretraining/edge_recovery
+historical_contract:
+  hidden_dim: 128
+  num_layers: 2
+  num_heads: 4
+  dropout: 0.2
+  use_node_id_embedding: true
+  node_id_scale: 0.7
+  node_id_dropout: 0.0
+  pair_context_weight: 1.0
+  edge_recovery_weight: 0.5
+  fanout: [50, 25]
+  pair_batch_size: 8192
+  edge_batch_size: 8192
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  gradient_clip: 1.0
+  scheduler_factor: 0.5
+  scheduler_patience: 3
+  minimum_learning_rate: 0.00001
+  epochs: 40
+  patience: 8
+  amp: true
+determinism:
+  deterministic_algorithms: true
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  allow_tf32: false

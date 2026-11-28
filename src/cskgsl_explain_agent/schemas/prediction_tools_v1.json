@@ -1,0 +1,558 @@
+{
+  "load_case": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "get_evidence": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "enum": [
+          "overview",
+          "shapley",
+          "quality",
+          "important_graph_records",
+          "feature_records",
+          "interventions",
+          "quantity"
+        ]
+      },
+      "evidence_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "topic"
+    ],
+    "additionalProperties": false
+  },
+  "get_source_provenance": {
+    "type": "object",
+    "properties": {
+      "binding_group_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "binding_group_id"
+    ],
+    "additionalProperties": false
+  },
+  "search_literature": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string"
+      },
+      "origin": {
+        "type": "string",
+        "enum": [
+          "original_kg_source",
+          "supplementary_literature"
+        ]
+      },
+      "purpose": {
+        "type": "string"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "direct_pair",
+          "single_gene_background",
+          "model_relation"
+        ]
+      },
+      "evidence_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "source_record_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "query",
+      "origin",
+      "purpose",
+      "category",
+      "evidence_ids"
+    ],
+    "additionalProperties": false
+  },
+  "fetch_publication": {
+    "type": "object",
+    "properties": {
+      "publication_id": {
+        "type": "string"
+      },
+      "access": {
+        "type": "string",
+        "enum": [
+          "abstract",
+          "full_text"
+        ]
+      },
+      "terms": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "reason": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8
+      }
+    },
+    "required": [
+      "publication_id",
+      "access",
+      "terms",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "validate_claims": {
+    "type": "object",
+    "properties": {
+      "claims": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "claim_type": {
+              "type": "string",
+              "enum": [
+                "model_observation",
+                "literature_fact",
+                "mechanism_hypothesis"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "passage_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "numeric_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "quantity_id": {
+                    "type": "string"
+                  },
+                  "quantity_type": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quantity_id",
+                  "quantity_type"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "scope": {
+              "type": "string"
+            },
+            "claim_support_status": {
+              "type": "string",
+              "enum": [
+                "supported",
+                "insufficient",
+                "conflicting",
+                "hypothesis"
+              ]
+            },
+            "explanation_quality_status": {
+              "type": "string",
+              "enum": [
+                "passed",
+                "failed",
+                "mixed",
+                "not_checked",
+                "unavailable"
+              ]
+            },
+            "quality_evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "semantic_review_status": {
+              "type": "string",
+              "enum": [
+                "model_record_checked",
+                "LLM_reviewed_human_pending"
+              ]
+            },
+            "rationale": {
+              "type": "string"
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "intervention_assertions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string"
+                  },
+                  "set_id": {
+                    "type": "string"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "delete",
+                      "insert"
+                    ]
+                  },
+                  "baseline": {
+                    "type": "string",
+                    "enum": [
+                      "full_logit",
+                      "empty_logit"
+                    ]
+                  },
+                  "output_direction": {
+                    "type": "string",
+                    "enum": [
+                      "升高",
+                      "降低",
+                      "不变"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "set_id",
+                  "operation",
+                  "baseline",
+                  "output_direction"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "direction_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fact_id": {
+                    "type": "string"
+                  },
+                  "effect_direction": {
+                    "type": "string",
+                    "enum": [
+                      "up",
+                      "down",
+                      "zero",
+                      "unknown"
+                    ]
+                  },
+                  "explanation_relation": {
+                    "type": "string",
+                    "enum": [
+                      "aligned",
+                      "opposed",
+                      "neutral",
+                      "undetermined",
+                      "not_applicable"
+                    ]
+                  }
+                },
+                "required": [
+                  "fact_id",
+                  "effect_direction",
+                  "explanation_relation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "literature_bindings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "passage_id": {
+                    "type": "string"
+                  },
+                  "exact_quote": {
+                    "type": "string"
+                  },
+                  "supported_clause": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "passage_id",
+                  "exact_quote",
+                  "supported_clause"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "claim_id",
+            "claim_type",
+            "text",
+            "evidence_ids",
+            "passage_ids",
+            "numeric_refs",
+            "scope",
+            "claim_support_status",
+            "explanation_quality_status",
+            "quality_evidence_ids",
+            "semantic_review_status",
+            "rationale",
+            "limitations",
+            "intervention_assertions",
+            "direction_refs",
+            "literature_bindings"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 16
+      },
+      "report": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "section": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "model",
+                "interventions",
+                "literature",
+                "boundary",
+                "limitations"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "claim_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "section",
+            "text",
+            "claim_ids"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 12
+      },
+      "assessments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "passage_id": {
+              "type": "string"
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "canonical_edge_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source_role": {
+              "type": "string",
+              "enum": [
+                "original_kg_source",
+                "supplementary_literature"
+              ]
+            },
+            "evidence_role": {
+              "type": "string",
+              "enum": [
+                "single_gene_background",
+                "model_relation",
+                "pair_experiment",
+                "screen_candidate",
+                "association_list",
+                "orthology_mapping",
+                "background",
+                "reference_list",
+                "insufficient"
+              ]
+            },
+            "support_relation": {
+              "type": "string",
+              "enum": [
+                "supports",
+                "opposes",
+                "related_only",
+                "insufficient"
+              ]
+            },
+            "context_match": {
+              "type": "object",
+              "properties": {
+                "species": {
+                  "type": "string"
+                },
+                "experimental_object": {
+                  "type": "string"
+                },
+                "perturbation": {
+                  "type": "string"
+                },
+                "readout": {
+                  "type": "string"
+                },
+                "missing_or_mismatch": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "species",
+                "experimental_object",
+                "perturbation",
+                "readout",
+                "missing_or_mismatch"
+              ],
+              "additionalProperties": false
+            },
+            "disposition": {
+              "type": "string",
+              "enum": [
+                "adopted",
+                "downgraded",
+                "rejected"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "claim_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "passage_id",
+            "evidence_ids",
+            "canonical_edge_ids",
+            "source_role",
+            "evidence_role",
+            "support_relation",
+            "context_match",
+            "disposition",
+            "reason",
+            "claim_ids"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 20
+      },
+      "withdrawals": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "stop_reason": {
+        "type": "string"
+      },
+      "semantic_self_review": {
+        "type": "object",
+        "properties": {
+          "directions_checked": {
+            "type": "boolean"
+          },
+          "citations_checked": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "directions_checked",
+          "citations_checked",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "claims",
+      "report",
+      "assessments",
+      "withdrawals",
+      "stop_reason",
+      "semantic_self_review"
+    ],
+    "additionalProperties": false
+  },
+  "get_prediction_context": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}
